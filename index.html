@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>naelee | Premium Engineering</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        graphite: '#111111',
+                        'graphite-light': '#1a1a1a',
+                        'muted-gold': '#C5A059',
+                        'steel-gray': '#8a8d91',
+                    },
+                    letterSpacing: {
+                        'widest-xl': '0.3em',
+                        'widest-2xl': '0.5em',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --grid-color: rgba(255, 255, 255, 0.03);
+            --gold-glow: rgba(197, 160, 89, 0.3);
+        }
+
+        body {
+            background-color: transparent;
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+            /* Architectural Grid */
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-attachment: fixed;
+        }
+
+        /* Background Image with Dark Cinematic Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(10, 10, 10, 0.75), rgba(10, 10, 10, 0.90)),
+                url('https://i.postimg.cc/t4gPLsqS/image.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Subtle Technical Scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.01) 50%,
+                rgba(255,255,255,0) 100%
+            );
+            background-size: 100% 8px;
+            opacity: 0.6;
+        }
+
+        /* Cinematic Intro Overlay */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #0a0a0a;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .intro-text-wrapper {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Initial states for JS controlled animations */
+        #coming-soon-text {
+            opacity: 0;
+            font-weight: 300;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        #intro-logo {
+            opacity: 0;
+            font-weight: 800;
+            color: #C5A059;
+            text-transform: uppercase;
+            display: none; /* Revealed by JS */
+        }
+
+        /* Keyframes for smooth cinematic motion */
+        @keyframes cinematicFadeIn {
+            0% {
+                opacity: 0;
+                filter: blur(12px);
+                transform: scale(0.92);
+                letter-spacing: 0.1em;
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: scale(1);
+                letter-spacing: 0.4em;
+            }
+        }
+
+        @keyframes cinematicFadeOut {
+            0% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: scale(1) translateY(0);
+                letter-spacing: 0.4em;
+            }
+            100% {
+                opacity: 0;
+                filter: blur(10px);
+                transform: scale(1.05) translateY(-15px);
+                letter-spacing: 0.45em;
+            }
+        }
+
+        @keyframes logoReveal {
+            0% {
+                opacity: 0;
+                filter: blur(16px);
+                transform: scale(0.85);
+                text-shadow: 0 0 0px transparent;
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: scale(1);
+                text-shadow: 0 0 25px var(--gold-glow);
+                letter-spacing: 0.25em;
+            }
+        }
+
+        @keyframes overlayVanish {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        /* Main Content Entry Animation */
+        #main-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1), transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .content-visible {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Engineering Aesthetic UI elements */
+        .precision-border {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+        
+        .precision-border::before, .precision-border::after {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border: 1px solid rgba(197, 160, 89, 0.5);
+        }
+        .precision-border::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .precision-border::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        .input-focus-gold:focus {
+            border-color: #C5A059;
+            outline: none;
+            box-shadow: 0 0 10px rgba(197, 160, 89, 0.15);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-muted-gold selection:text-black">
+
+    <div class="scanlines"></div>
+
+    <div id="intro-overlay">
+        <div class="intro-text-wrapper">
+            <h1 id="coming-soon-text" class="text-3xl md:text-5xl lg:text-6xl tracking-widest-xl">
+                Coming Soon
+            </h1>
+        </div>
+        <div class="intro-text-wrapper">
+            <h1 id="intro-logo" class="text-4xl md:text-6xl lg:text-7xl tracking-widest flex items-center justify-center">
+                <svg width="60" height="60" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-muted-gold mr-4 md:mr-6 drop-shadow-lg">
+                    <path d="M10 30V10L20 20V30L10 30Z" fill="currentColor"/>
+                    <path d="M30 10V30L20 20V10L30 10Z" fill="currentColor" fill-opacity="0.4"/>
+                </svg>
+                naelee
+            </h1>
+        </div>
+    </div>
+
+    <main id="main-content" class="min-h-screen flex flex-col relative z-10">
+        
+        <!-- Header -->
+        <header class="w-full px-8 py-10 flex justify-between items-center border-b border-white/5">
+            <div class="text-muted-gold font-bold text-2xl tracking-widest uppercase flex items-center">
+                <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="mr-4">
+                    <path d="M10 30V10L20 20V30L10 30Z" fill="currentColor"/>
+                    <path d="M30 10V30L20 20V10L30 10Z" fill="currentColor" fill-opacity="0.4"/>
+                </svg>
+                naelee
+            </div>
+            <div class="text-steel-gray text-sm tracking-widest uppercase hidden md:block">
+                Precision Engineering
+            </div>
+        </header>
+
+        <!-- Hero & Countdown Section -->
+        <section class="flex-grow flex flex-col justify-center items-center px-6 py-20">
+            <div class="max-w-4xl w-full mx-auto text-center">
+                
+                <p class="text-muted-gold text-sm md:text-base tracking-widest-xl uppercase mb-6 font-light">
+                    Project Initiation
+                </p>
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-light mb-8 tracking-wide leading-tight">
+                    A NEW STANDARD IN <br class="hidden md:block">
+                    <span class="font-semibold text-white">LUXURY ENGINEERING.</span>
+                </h1>
+                <p class="text-steel-gray max-w-2xl mx-auto mb-16 text-lg font-light leading-relaxed">
+                    European precision meets atmospheric perfection. The next generation of elite climate architecture is currently in final development.
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-4 md:gap-8 mb-20">
+                    <div class="precision-border bg-graphite-light/50 backdrop-blur-sm p-6 w-32 flex flex-col items-center">
+                        <span id="days" class="text-4xl md:text-5xl text-muted-gold font-light mb-2">00</span>
+                        <span class="text-steel-gray text-xs tracking-widest uppercase">Days</span>
+                    </div>
+                    <div class="precision-border bg-graphite-light/50 backdrop-blur-sm p-6 w-32 flex flex-col items-center">
+                        <span id="hours" class="text-4xl md:text-5xl text-muted-gold font-light mb-2">00</span>
+                        <span class="text-steel-gray text-xs tracking-widest uppercase">Hours</span>
+                    </div>
+                    <div class="precision-border bg-graphite-light/50 backdrop-blur-sm p-6 w-32 flex flex-col items-center">
+                        <span id="minutes" class="text-4xl md:text-5xl text-muted-gold font-light mb-2">00</span>
+                        <span class="text-steel-gray text-xs tracking-widest uppercase">Minutes</span>
+                    </div>
+                    <div class="precision-border bg-graphite-light/50 backdrop-blur-sm p-6 w-32 flex flex-col items-center">
+                        <span id="seconds" class="text-4xl md:text-5xl text-muted-gold font-light mb-2">00</span>
+                        <span class="text-steel-gray text-xs tracking-widest uppercase">Seconds</span>
+                    </div>
+                </div>
+
+                <div class="max-w-md mx-auto relative z-20">
+                    <form id="notify-form" class="flex flex-col sm:flex-row gap-4" onsubmit="handleFormSubmit(event)">
+                        <input 
+                            type="email" 
+                            required
+                            placeholder="ENTER YOUR EMAIL" 
+                            class="flex-grow bg-graphite-light border border-white/10 text-white px-6 py-4 text-sm tracking-wide input-focus-gold transition-all duration-300 placeholder-steel-gray"
+                        >
+                        <button 
+                            type="submit" 
+                            class="bg-muted-gold hover:bg-yellow-600 text-black font-semibold px-8 py-4 text-sm tracking-widest uppercase transition-colors duration-300"
+                        >
+                            Notify
+                        </button>
+                    </form>
+                    <div id="form-message" class="hidden mt-4 text-sm tracking-wide text-muted-gold">
+                        Registry updated. You will be notified.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="w-full px-8 py-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-steel-gray text-xs tracking-widest uppercase">
+                &copy; <span id="year"></span> NEW AIR CORP. ALL RIGHTS RESERVED.
+            </div>
+            <div class="flex gap-6 text-steel-gray text-xs tracking-widest uppercase">
+                <a href="#" class="hover:text-muted-gold transition-colors">Contact</a>
+                <a href="#" class="hover:text-muted-gold transition-colors">Press</a>
+                <a href="#" class="hover:text-muted-gold transition-colors">Privacy</a>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Intro Animation Orchestrator
+        window.addEventListener('DOMContentLoaded', () => {
+            
+            const comingSoonText = document.getElementById('coming-soon-text');
+            const introLogo = document.getElementById('intro-logo');
+            const overlay = document.getElementById('intro-overlay');
+            const mainContent = document.getElementById('main-content');
+
+            // 1. Entrance of "COMING SOON" (1.5 seconds)
+            comingSoonText.style.animation = 'cinematicFadeIn 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards';
+
+            // 2. Hold for exactly 2 seconds total, then Fade out "COMING SOON"
+            setTimeout(() => {
+                comingSoonText.style.animation = 'cinematicFadeOut 0.8s cubic-bezier(0.5, 0, 0.2, 1) forwards';
+            }, 2000);
+
+            // 3. Reveal "NEW AIR" Logo seamlessly after text disappears
+            setTimeout(() => {
+                introLogo.style.display = 'flex';
+                introLogo.style.animation = 'logoReveal 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards';
+            }, 2800);
+
+            // 4. Fade out the overlay and transition to main page
+            setTimeout(() => {
+                overlay.style.animation = 'overlayVanish 1.5s ease forwards';
+                mainContent.classList.add('content-visible');
+            }, 5500);
+
+            // 5. Hard remove overlay from DOM flow
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 7000);
+        });
+
+        // Countdown Timer Logic
+        // Fixed release date (e.g., November 15, 2026)
+        const targetDate = new Date('2026-11-15T12:00:00Z');
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate.getTime() - now;
+
+            if (distance < 0) {
+                document.getElementById("days").innerText = "00";
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("minutes").innerText = "00";
+                document.getElementById("seconds").innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Pad with leading zeros
+            document.getElementById("days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+
+        // Email Form Logic (Prevent default and show elegant message without alerts)
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const form = document.getElementById('notify-form');
+            const message = document.getElementById('form-message');
+            
+            // Simulate processing
+            const btn = form.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'PROCESSING...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                form.style.display = 'none';
+                message.style.display = 'block';
+                message.style.opacity = '0';
+                
+                // Fade in message
+                setTimeout(() => {
+                    message.style.transition = 'opacity 0.5s ease';
+                    message.style.opacity = '1';
+                }, 50);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
